@@ -6,5 +6,7 @@ streamlit>=1.35
 pytest>=8.0
 openpyxl>=3.1       # reading the KFCT 2018 Excel file
 requests>=2.31      # USDA FoodData Central API
-# Stretch (task O6, Bayesian optimization) - install only if you take that task:
+scikit-learn>=1.4  # MVP: Gaussian process for the taste loop (O7), amino acid imputation (D6)
+# Optional: Ax (Meta's BO platform) as an alternative to the sklearn GP in task O7.
+# It pulls in torch, so it is NOT installed by default:
 # ax-platform

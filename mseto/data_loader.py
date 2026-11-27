@@ -19,7 +19,8 @@ def load_ingredients(path: str | Path | None = None) -> pd.DataFrame:
     missing = [c for c in REQUIRED_COLUMNS if c not in df.columns]
     if missing:
         raise ValueError(f"{path} is missing required columns: {missing}")
-    num = df.columns.drop(["id", "name", "group", "process_variant", "requires_soaking", "source", "notes"], errors="ignore")
+    num = df.columns.drop(["id", "name", "group", "process_variant", "requires_soaking", "source", "notes",
+                          "aa_imputed"], errors="ignore")
     df[num] = df[num].astype(float)
     df["requires_soaking"] = df["requires_soaking"].astype(str).str.lower().eq("true")
     df.attrs["path"] = str(path)

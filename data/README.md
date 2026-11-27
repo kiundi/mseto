@@ -20,6 +20,7 @@ This file is the **contract between the data workstream and everyone else**. The
 | `requires_soaking` | bool | True if the household must soak it first |
 | `source` | – | Where the numbers came from: `KFCT2018:<code>`, `FDC:<fdcId>`, `PhyFoodComp`, or `PLACEHOLDER` |
 | `notes` | – | Free text |
+| `aa_imputed` | bool | *Optional.* True if any amino acid in this row was predicted by `mseto.impute` (task D6) rather than measured |
 
 ## Sources (see the research report for caveats)
 - Kenya Food Composition Tables 2018: proximates, minerals, phytate, some amino acids. No explicit licence, so credit the source.

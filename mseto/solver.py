@@ -5,11 +5,12 @@ WORKING NOW (walking skeleton):
   - nutrient min/max per 100 g from the template
   - max cost per serving
   - Track 3 hard rules: no-soaking and max-prep-time filters
+  - optional template key exclude_ingredients (set by a brief, e.g. "no soy")
 
 TODO (see TASKS.md):
   O2  DIAAS as nine linear constraints        (quality.diaas_min)
   O3  phytate:Zn molar ratio as linear constraint (quality.phytate_zn_molar_max)
-  O4  max_ingredients via binary variables (MIP)
+  O4  max_ingredients via binary variables (MIP)  [stretch]
   O5  Pareto sweep: cost vs DIAAS (epsilon-constraint) -> pareto() below
 """
 import pulp
@@ -32,9 +33,13 @@ def _solver():
 
 
 def eligible_ingredients(ing, template, overrides=None):
-    """Apply Track 3 hard rules. `overrides` lets the UI toggle rules on/off."""
+    """Apply Track 3 hard rules and the optional `exclude_ingredients` list.
+    `overrides` lets the UI toggle Track 3 rules on/off."""
     rules = {**template.get("track3", {}), **(overrides or {})}
     mask = ing["price_kes_per_kg"] > 0
+    excluded = template.get("exclude_ingredients") or []
+    if excluded:
+        mask &= ~ing.index.isin(excluded)
     if rules.get("no_soaking"):
         mask &= ~ing["requires_soaking"]
     if rules.get("max_prep_minutes") is not None:
@@ -53,6 +58,22 @@ def solve(ing, template, track3_overrides=None, price_multipliers=None, extra_li
         if i in ing.index:
             ing.loc[i, "price_kes_per_kg"] *= m
 
+    limits = {**template.get("nutrients_per_100g", {}), **(extra_limits or {})}
+    shares, status = solve_shares(ing, template, track3_overrides, extra_limits)
+    if shares is None:
+        return _empty_result(template, ing, "infeasible",
+                             [f"No blend satisfies all constraints (solver status: {status}). "
+                              "Try relaxing a target or adding ingredients."])
+    return build_result(shares, ing, template, limits)
+
+
+def solve_shares(ing, template, track3_overrides=None, extra_limits=None, objective_prices=None):
+    """Solve the LP and return (shares dict, status). shares is None when infeasible.
+
+    objective_prices: optional {id: KES/kg} used ONLY in the objective. The cost-per-serving
+    constraint always uses the real prices in `ing`, so every solution is genuinely within budget.
+    mseto.bo uses this to find many different feasible blends (see bo.feasible_candidates).
+    """
     pool = eligible_ingredients(ing, template, track3_overrides)
     ids = list(pool.index)
     limits = {**template.get("nutrients_per_100g", {}), **(extra_limits or {})}
@@ -62,7 +83,11 @@ def solve(ing, template, track3_overrides=None, price_multipliers=None, extra_li
     x = {i: pulp.LpVariable(f"x_{i}", lowBound=0, upBound=1) for i in ids}
 
     cost_per_kg = pulp.lpSum(x[i] * float(pool.loc[i, "price_kes_per_kg"]) for i in ids)
-    prob += cost_per_kg
+    if objective_prices is None:
+        prob += cost_per_kg
+    else:
+        prob += pulp.lpSum(x[i] * float(objective_prices.get(i, pool.loc[i, "price_kes_per_kg"]))
+                           for i in ids)
     prob += pulp.lpSum(x.values()) == 1, "shares_sum_to_1"
 
     for i, lim in template.get("ingredient_limits", {}).items():
@@ -85,17 +110,13 @@ def solve(ing, template, track3_overrides=None, price_multipliers=None, extra_li
     # TODO(O2): DIAAS constraints. For each amino acid a, with T = quality.diaas_min, R = pattern:
     #   sum_i x_i*protein_i*aa_i[a]*dig_i  >=  T * R[a] * sum_i x_i*protein_i
     # TODO(O3): phytate:Zn.  sum_i x_i*phytate_i/660  <=  15 * sum_i x_i*zinc_i/65.4
-    # TODO(O4): binary y_i, x_i <= y_i, sum y_i <= max_ingredients
+    # TODO(O4, stretch): binary y_i, x_i <= y_i, sum y_i <= max_ingredients
 
     prob.solve(_solver())
     status = pulp.LpStatus[prob.status]
     if status != "Optimal":
-        return _empty_result(template, ing, "infeasible",
-                             [f"No blend satisfies all constraints (solver status: {status}). "
-                              "Try relaxing a target or adding ingredients."])
-
-    shares = {i: x[i].value() for i in ids if x[i].value() and x[i].value() > 1e-6}
-    return build_result(shares, ing, template, limits)
+        return None, status
+    return {i: x[i].value() for i in ids if x[i].value() and x[i].value() > 1e-6}, status
 
 
 def build_result(shares, ing, template, limits=None):

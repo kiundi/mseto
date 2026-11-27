@@ -22,6 +22,9 @@ ingredient_limits:
   micronutrient_premix: {max: 0.005}
   groundnut_flour_roasted: {max: 0.10}
 
+# exclude_ingredients: []     # optional: ingredient ids the solver must not use. Usually set
+#                              # by a brief ("no soy" -> [soy_flour_toasted]); see mseto/brief.py
+
 max_ingredients: 6
 
 track3:

@@ -7,14 +7,18 @@ Pipeline (each step a function, so you can test them one by one):
   3. add_phytate()      -> FAO/INFOODS PhyFoodComp where KFCT has no phytate value
   4. add_prices()       -> data/raw/prices.csv (market survey / IFPRI / WFP-HDX); record the date
   5. add_process_variants() -> fermented / precooked / roasted rows with adjusted values + cost
-  6. write data/ingredients.csv and check it: pytest tests/test_data_contract.py
+  6. mseto.impute.impute_amino_acids() (task D6) -> predicts amino acids still missing after
+                           steps 1-2 for protein foods, adds the `aa_imputed` flag, and returns an
+                           uncertainty table (save it as data/aa_uncertainty.csv). Run it BEFORE
+                           writing, so the final CSV has no missing numbers.
+  7. write data/ingredients.csv and check it: pytest tests/test_data_contract.py
 
 Keep raw downloads in data/raw/ (git-ignored). Commit only the final CSV plus this script.
 """
 
 
 def main():
-    raise NotImplementedError("Tasks D1-D4: see TASKS.md")
+    raise NotImplementedError("Tasks D1-D4 and D6: see TASKS.md")
 
 
 if __name__ == "__main__":
