@@ -1,22 +1,24 @@
 """Least-cost blend solver. Owner: optimization workstream.
 
-WORKING NOW (walking skeleton):
+Constraints:
   - shares sum to 1, ingredient min/max limits
   - nutrient min/max per 100 g from the template
   - max cost per serving
   - Track 3 hard rules: no-soaking and max-prep-time filters
   - optional template key exclude_ingredients (set by a brief, e.g. "no soy")
 
-TODO (see TASKS.md):
-  O2  DIAAS as nine linear constraints        (quality.diaas_min)
-  O3  phytate:Zn molar ratio as linear constraint (quality.phytate_zn_molar_max)
-  O4  max_ingredients via binary variables (MIP)  [stretch]
-  O5  Pareto sweep: cost vs DIAAS (epsilon-constraint) -> pareto() below
+  - DIAAS as nine linear constraints           (quality.diaas_min)
+  - phytate:Zn molar ratio as a linear constraint (quality.phytate_zn_molar_max)
+  - max_ingredients via binary variables (MIP)
+  - Pareto sweep: cost vs DIAAS (epsilon-constraint) -> pareto()
 """
+import copy
+
+import pandas as pd
 import pulp
 
 from . import nutrition
-from .schema import NUTRIENTS
+from .schema import AMINO_ACIDS, NUTRIENTS, PHYTATE_MW, REFERENCE_PATTERNS, ZINC_MW
 
 PLACEHOLDER_NOTICE = ("Using PLACEHOLDER ingredient data. Numbers are illustrative only; "
                       "all quality scores are estimates.")
@@ -76,17 +78,19 @@ def solve_shares(ing, template, track3_overrides=None, extra_limits=None, object
     """
     pool = eligible_ingredients(ing, template, track3_overrides)
     ids = list(pool.index)
+    num = [c for c in pool.columns if pd.api.types.is_numeric_dtype(pool[c])]
+    v = pool[num].astype(float).to_dict("index")     # plain floats: ~10x faster than .loc
     limits = {**template.get("nutrients_per_100g", {}), **(extra_limits or {})}
     serving_kg = template["serving_g"] / 1000
 
     prob = pulp.LpProblem(template["id"], pulp.LpMinimize)
     x = {i: pulp.LpVariable(f"x_{i}", lowBound=0, upBound=1) for i in ids}
 
-    cost_per_kg = pulp.lpSum(x[i] * float(pool.loc[i, "price_kes_per_kg"]) for i in ids)
+    cost_per_kg = pulp.lpSum(x[i] * v[i]["price_kes_per_kg"] for i in ids)
     if objective_prices is None:
         prob += cost_per_kg
     else:
-        prob += pulp.lpSum(x[i] * float(objective_prices.get(i, pool.loc[i, "price_kes_per_kg"]))
+        prob += pulp.lpSum(x[i] * float(objective_prices.get(i, v[i]["price_kes_per_kg"]))
                            for i in ids)
     prob += pulp.lpSum(x.values()) == 1, "shares_sum_to_1"
 
@@ -98,7 +102,7 @@ def solve_shares(ing, template, track3_overrides=None, extra_limits=None, object
                 prob += x[i] >= lim["min"], f"min_share_{i}"
 
     for nut, lim in limits.items():
-        expr = pulp.lpSum(x[i] * float(pool.loc[i, nut]) for i in ids)
+        expr = pulp.lpSum(x[i] * v[i][nut] for i in ids)
         if "min" in lim:
             prob += expr >= lim["min"], f"min_{nut}"
         if "max" in lim:
@@ -107,10 +111,30 @@ def solve_shares(ing, template, track3_overrides=None, extra_limits=None, object
     if template.get("max_cost_per_serving_kes") is not None:
         prob += cost_per_kg * serving_kg <= template["max_cost_per_serving_kes"], "max_cost"
 
-    # TODO(O2): DIAAS constraints. For each amino acid a, with T = quality.diaas_min, R = pattern:
-    #   sum_i x_i*protein_i*aa_i[a]*dig_i  >=  T * R[a] * sum_i x_i*protein_i
-    # TODO(O3): phytate:Zn.  sum_i x_i*phytate_i/660  <=  15 * sum_i x_i*zinc_i/65.4
-    # TODO(O4, stretch): binary y_i, x_i <= y_i, sum y_i <= max_ingredients
+    q = template.get("quality", {})
+    if q.get("diaas_min") is not None:
+        # DIAAS >= T  <=>  for every amino acid a:
+        #   sum_i x_i*protein_i*aa_i[a]*dig_i  >=  T * R[a] * sum_i x_i*protein_i
+        ref = REFERENCE_PATTERNS[q.get("reference_pattern", "older_child")]
+        for a in AMINO_ACIDS:
+            prob += pulp.lpSum(
+                x[i] * v[i]["protein_g"]
+                * (v[i][a] * v[i]["ileal_digestibility"]
+                   - q["diaas_min"] * ref[a])
+                for i in ids) >= 0, f"diaas_{a}"
+    if q.get("phytate_zn_molar_max") is not None:
+        # phytate/660 <= limit * zinc/65.4   (both per 100 g blend; molar ratio is linear this way)
+        prob += pulp.lpSum(
+            x[i] * (v[i]["phytate_mg"] / PHYTATE_MW
+                    - q["phytate_zn_molar_max"] * v[i]["zinc_mg"] / ZINC_MW)
+            for i in ids) <= 0, "phytate_zn"
+    max_items = template.get("max_ingredients")
+    if max_items:
+        # MIP: y_i = 1 if ingredient i is used at all.
+        y = {i: pulp.LpVariable(f"y_{i}", cat="Binary") for i in ids}
+        for i in ids:
+            prob += x[i] <= y[i], f"use_{i}"
+        prob += pulp.lpSum(y.values()) <= max_items, "max_ingredients"
 
     prob.solve(_solver())
     status = pulp.LpStatus[prob.status]
@@ -150,7 +174,7 @@ def build_result(shares, ing, template, limits=None):
     if "phytate_zn_molar_max" in q:
         lim = q["phytate_zn_molar_max"]
         checks.append({"name": "phytate_zn_molar", "value": phy_zn, "limit": lim, "kind": "max",
-                       "ok": phy_zn is not None and phy_zn <= lim})
+                       "ok": phy_zn is not None and phy_zn <= lim + 1e-6})
 
     return {
         "template_id": template["id"],
@@ -185,8 +209,18 @@ def _empty_result(template, ing, status, warnings):
             "constraints": [], "warnings": warnings, "data_notice": _notice(ing)}
 
 
-def pareto(ing, template, protein_steps=None):
-    """TODO(O5): epsilon-constraint sweep. Starter version sweeps the protein minimum;
-    switch to a DIAAS sweep once O2 lands. Returns a list of result dicts."""
-    steps = protein_steps or [10, 12, 14, 16, 18, 20]
-    return [solve(ing, template, extra_limits={"protein_g": {"min": p}}) for p in steps]
+DIAAS_STEPS = [0.60, 0.65, 0.70, 0.75, 0.80, 0.85, 0.90, 0.95, 1.00]
+
+
+def pareto(ing, template, diaas_steps=None, **solve_kwargs):
+    """Cost vs protein quality (epsilon-constraint): re-solve with quality.diaas_min set to each
+    step. Returns one result dict per step (infeasible steps keep status "infeasible").
+    Each result also carries "diaas_target" so the UI can label the points."""
+    out = []
+    for target in diaas_steps or DIAAS_STEPS:
+        t = copy.deepcopy(template)
+        t.setdefault("quality", {})["diaas_min"] = target
+        r = solve(ing, t, **solve_kwargs)
+        r["diaas_target"] = target
+        out.append(r)
+    return out

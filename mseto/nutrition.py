@@ -12,26 +12,54 @@ def blend_per_100g(shares: dict[str, float], ing: pd.DataFrame, col: str) -> flo
     return sum(share * float(ing.loc[i, col]) for i, share in shares.items())
 
 
+def amino_acid_ratios(shares: dict[str, float], ing: pd.DataFrame,
+                      pattern: str = "older_child", digestible: bool = True) -> dict[str, float] | None:
+    """Per amino acid: (mg of [digestible] amino acid per g of blend protein) / reference.
+
+    digestible_a = sum_i share_i * protein_i * aa_i[a] * digestibility_i   (mg per 100 g blend)
+    protein      = sum_i share_i * protein_i                               (g per 100 g blend)
+    ratio_a      = (digestible_a / protein) / REFERENCE_PATTERNS[pattern][a]
+    Returns None when the blend has no protein.
+    """
+    ref = REFERENCE_PATTERNS[pattern]
+    protein = sum(s * float(ing.loc[i, "protein_g"]) for i, s in shares.items())
+    if protein <= 0:
+        return None
+    out = {}
+    for a in AMINO_ACIDS:
+        total = 0.0
+        for i, s in shares.items():
+            dig = float(ing.loc[i, "ileal_digestibility"]) if digestible else 1.0
+            total += s * float(ing.loc[i, "protein_g"]) * float(ing.loc[i, a]) * dig
+        out[a] = (total / protein) / ref[a]
+    return out
+
+
 def estimate_diaas(shares: dict[str, float], ing: pd.DataFrame,
                    pattern: str = "older_child") -> tuple[float | None, str | None]:
     """Return (estimated DIAAS as a 0-1+ ratio, limiting amino acid).
 
-    TODO(O2): implement.
-      For each amino acid a:
-        digestible_a = sum_i share_i * protein_i * aa_i[a] * digestibility_i   (mg per 100 g blend)
-        protein      = sum_i share_i * protein_i                               (g per 100 g blend)
-        ratio_a      = (digestible_a / protein) / REFERENCE_PATTERNS[pattern][a]
-      DIAAS = min_a ratio_a; limiting amino acid = argmin.
-    Write the test first: a 100% bean blend should be limited by 'saa'.
+    DIAAS = min_a ratio_a (see amino_acid_ratios); limiting amino acid = argmin. Uses one
+    ileal digestibility coefficient per food (not per amino acid), so it is an ESTIMATE.
     """
-    _ = (AMINO_ACIDS, REFERENCE_PATTERNS)
-    return None, None
+    ratios = amino_acid_ratios(shares, ing, pattern)
+    if ratios is None:
+        return None, None
+    limiting = min(ratios, key=ratios.get)
+    return round(ratios[limiting], 3), limiting
 
 
 def estimate_pdcaas(shares: dict[str, float], ing: pd.DataFrame,
                     pattern: str = "older_child") -> float | None:
-    """TODO(O2): like DIAAS, but truncate at 1.0. Optional for the MVP."""
-    return None
+    """PDCAAS estimate: (limiting amino acid score, undigested) x protein-weighted digestibility,
+    truncated at 1.0. Uses the ileal coefficient as a stand-in for faecal digestibility."""
+    ratios = amino_acid_ratios(shares, ing, pattern, digestible=False)
+    if ratios is None:
+        return None
+    protein = sum(s * float(ing.loc[i, "protein_g"]) for i, s in shares.items())
+    dig = sum(s * float(ing.loc[i, "protein_g"]) * float(ing.loc[i, "ileal_digestibility"])
+              for i, s in shares.items()) / protein
+    return round(min(1.0, min(ratios.values()) * dig), 3)
 
 
 def phytate_zn_molar(shares: dict[str, float], ing: pd.DataFrame) -> float | None:

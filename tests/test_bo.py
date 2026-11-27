@@ -1,4 +1,4 @@
-"""Taste-learning loop tests (task O7). Remove the xfail mark when the GP model lands."""
+"""Taste-learning loop tests (task O7)."""
 import numpy as np
 import pandas as pd
 import pytest
@@ -7,7 +7,7 @@ from mseto import bo
 from mseto.data_loader import list_templates, load_ingredients, load_template
 from mseto.solver import build_result
 
-NOT_YET_ENFORCED = ("diaas_est", "phytate_zn_molar")   # remove names here as O2/O3 land
+NOT_YET_ENFORCED = ()   # every result check is now an LP constraint (O2, O3 done)
 
 
 @pytest.fixture(scope="module")
@@ -81,7 +81,6 @@ def _run_loop(ing, t, pool, seed, rounds, use_bo):
     return max(r["score"] for r in rows), last
 
 
-@pytest.mark.xfail(reason="Task O7: GP + expected improvement in propose_next", strict=False)
 def test_bo_beats_random(ing):
     t = load_template("school_uji")
     bo_best, rand_best = [], []

@@ -156,51 +156,104 @@ def shares_to_row(shares, round_no, score=None):
     return row
 
 
+MIN_POINTS_FOR_MODEL = 3
+DIVERSITY_L1 = 0.1     # proposals in one round differ by at least this much in shares
+EI_XI = 0.01
+
+
+def blend_features(X, ids, ing):
+    """Model features for share rows X (columns = ids).
+
+    ~14 raw shares are too many dimensions for 10-25 tastings, so the GP sees what plausibly
+    drives liking, derived from the ingredient table (not from the simulator):
+      - share of each non-cereal, non-legume item (sugar, oil, premix, ...)
+      - total cereal, total legume, and processed (roasted/precooked/toasted) legume share
+    """
+    X = np.asarray(X, float)
+    group = ing["group"].reindex(ids).fillna("other").to_numpy()
+    processed = ing["process_variant"].reindex(ids).isin(PROCESSED_VARIANTS).to_numpy()
+    other = (group != "cereal") & (group != "legume")
+    cols = [X[:, other],
+            X[:, group == "cereal"].sum(axis=1, keepdims=True),
+            X[:, group == "legume"].sum(axis=1, keepdims=True),
+            X[:, (group == "legume") & processed].sum(axis=1, keepdims=True)]
+    return np.hstack(cols)
+
+
+def fit_taste_model(X, y, seed=0):
+    """Gaussian process with one length scale per feature (ARD) and a noise term."""
+    from sklearn.gaussian_process import GaussianProcessRegressor
+    from sklearn.gaussian_process.kernels import ConstantKernel, Matern, WhiteKernel
+
+    kernel = (ConstantKernel(1.0, (1e-2, 1e2))
+              * Matern(length_scale=np.ones(X.shape[1]), length_scale_bounds=(0.05, 10), nu=2.5)
+              + WhiteKernel(0.1, (1e-3, 1.0)))
+    gp = GaussianProcessRegressor(kernel, normalize_y=True, n_restarts_optimizer=0,
+                                  random_state=seed)
+    return gp.fit(X, y)
+
+
+def expected_improvement(mu, sigma, best, xi=EI_XI):
+    from scipy.stats import norm
+
+    sigma = np.maximum(sigma, 1e-9)
+    z = (mu - best - xi) / sigma
+    return (mu - best - xi) * norm.cdf(z) + sigma * norm.pdf(z)
+
+
 def propose_next(history_df, ing, template, n=3, seed=0, candidates=None, track3_overrides=None):
     """Return the next `n` blends to taste: each is a RESULT_SCHEMA result dict (from
     solver.build_result) plus "predicted_score" and "uncertainty" (None when no model is used).
 
-    `candidates` can be passed in to reuse a cached pool from feasible_candidates().
+    With fewer than MIN_POINTS_FOR_MODEL scored recipes, picks at random among the candidates.
+    After that it fits a Gaussian process (fit_taste_model) on blend_features and picks the
+    untasted candidates with the highest expected improvement over the best score so far,
+    keeping proposals in a round at least DIVERSITY_L1 apart.
 
-    TODO(O7): replace the random fallback with a model:
-      1. X, y = history_to_xy(history_df, ids)   (ids = ingredient ids of the candidate pool)
-      2. Features: raw shares in ~14 dimensions are too many for ~10-25 points. Add group totals
-         from the ingredient table (cereal, legume, other, processed-legume share) and/or keep
-         only the "other" items (sugar, oil, premix) plus those totals.
-      3. Fit sklearn.gaussian_process.GaussianProcessRegressor(
-             kernel=ConstantKernel() * Matern(length_scale=np.ones(n_features), nu=2.5)
-                    + WhiteKernel(0.1), normalize_y=True)
-         (ARD: one length scale per feature.) An isotropic RBF on raw shares did NOT beat random
-         in a prototype; group features + ARD beat it by ~0.3 points on the test's seeds.
-         Fall back to random when there are fewer than 3 scored recipes.
-      4. For every untasted candidate, mu, sigma = gp.predict(Xc, return_std=True);
-         expected improvement EI = (mu - best - xi) * Phi(z) + sigma * phi(z),
-         z = (mu - best - xi) / sigma, best = y.max(), xi ~ 0.01 (scipy.stats.norm).
-      5. Choose the top-n by EI, but make them diverse: after picking one, skip candidates
-         within an L1 share distance of ~0.1 (or use a "kriging believer" refit).
-      6. Set predicted_score = mu, uncertainty = sigma on each result.
-    Done when tests/test_bo.py::test_bo_beats_random passes without xfail.
+    `candidates` can be passed in to reuse a cached pool from feasible_candidates().
     """
+    import warnings
+
     rng = np.random.default_rng(seed)
     if candidates is None:
         candidates = feasible_candidates(ing, template, seed=seed, track3_overrides=track3_overrides)
     if not candidates:
         return []
 
-    ids = sorted({i for c in candidates for i in c})
+    hist_ids = [c for c in getattr(history_df, "columns", []) if c not in HISTORY_META_COLS]
+    ids = sorted({i for c in candidates for i in c} | {i for i in hist_ids if i in ing.index})
     X_hist, y_hist = history_to_xy(history_df, ids)
     tasted = {tuple(np.round(row, 4)) for row in X_hist}
-    untasted = [c for c in candidates
-                if tuple(np.round([c.get(i, 0.0) for i in ids], 4)) not in tasted]
-    pool = untasted or candidates
+    Xc = np.array([[c.get(i, 0.0) for i in ids] for c in candidates])
+    untasted = [k for k in range(len(candidates)) if tuple(np.round(Xc[k], 4)) not in tasted]
+    pool = untasted or list(range(len(candidates)))
 
-    # Fallback (works now): random choice among optimizer-approved candidates.
-    picks = rng.choice(len(pool), size=min(n, len(pool)), replace=False)
+    mu = sigma = None
+    if len(y_hist) >= MIN_POINTS_FOR_MODEL:
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore")      # sklearn convergence chatter on tiny data
+            gp = fit_taste_model(blend_features(X_hist, ids, ing), y_hist, seed)
+            mu, sigma = gp.predict(blend_features(Xc[pool], ids, ing), return_std=True)
+        order = np.argsort(-expected_improvement(mu, sigma, y_hist.max()))
+        chosen = []
+        for o in order:
+            if all(np.abs(Xc[pool[o]] - Xc[pool[c]]).sum() >= DIVERSITY_L1 for c in chosen):
+                chosen.append(o)
+            if len(chosen) == n:
+                break
+        for o in order:                          # top up if the diversity rule was too strict
+            if len(chosen) == n:
+                break
+            if o not in chosen:
+                chosen.append(o)
+    else:
+        chosen = list(rng.choice(len(pool), size=min(n, len(pool)), replace=False))
+
     out = []
-    for p in picks:
-        result = build_result(pool[p], ing, template)
-        result["predicted_score"] = None
-        result["uncertainty"] = None
+    for o in chosen:
+        result = build_result(candidates[pool[o]], ing, template)
+        result["predicted_score"] = None if mu is None else round(float(mu[o]), 2)
+        result["uncertainty"] = None if sigma is None else round(float(sigma[o]), 2)
         out.append(result)
     return out
 
