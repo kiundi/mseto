@@ -1,0 +1,30 @@
+id: complementary_6_23m
+name: Complementary porridge (6-23 months)
+description: Fortified porridge flour for infants and young children.
+serving_g: 40                  # ASSUMPTION
+max_cost_per_serving_kes: 12
+
+nutrients_per_100g:
+  energy_kcal: {min: 410}      # WFP Super Cereal Plus
+  protein_g:   {min: 16}       # WFP Super Cereal Plus
+  fat_g:       {min: 9}        # WFP Super Cereal Plus
+  fibre_g:     {max: 2.9}      # WFP Super Cereal Plus
+  tannin_pct:  {max: 0.3}      # KS 2839-3:2023
+
+quality:
+  diaas_min: 0.85
+  phytate_zn_molar_max: 15
+  reference_pattern: child_6m_3y
+
+ingredient_limits:
+  sugar: {max: 0.10}
+  vegetable_oil: {max: 0.10}
+  micronutrient_premix: {max: 0.005}
+  groundnut_flour_roasted: {max: 0.10}
+
+max_ingredients: 6
+
+track3:
+  carrier: uji
+  no_soaking: true
+  max_prep_minutes: 20

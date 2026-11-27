@@ -1,0 +1,33 @@
+# Product template: the contract between the product/research workstream and the solver.
+# Every number here needs a source comment. Targets are borrowed from WFP Super Cereal Plus
+# because Kenyan standards set no protein minimum.
+id: school_uji
+name: School uji flour
+description: Porridge flour for school feeding; served as uji.
+serving_g: 50                  # dry flour per serving (ASSUMPTION - confirm with a caterer)
+max_cost_per_serving_kes: 10   # well under the KES 20 per-plate parent ceiling (ACRC Dec 2025)
+
+nutrients_per_100g:            # min / max per 100 g dry blend
+  energy_kcal: {min: 380}      # Super Cereal Plus is 410; relaxed for a school uji
+  protein_g:   {min: 14}       # Super Cereal Plus is 16
+  fat_g:       {min: 6}
+  fibre_g:     {max: 4.0}
+  tannin_pct:  {max: 0.3}      # KS 2839-3:2023
+
+quality:
+  diaas_min: 0.75              # "good" protein quality (target; constraint is a TODO)
+  phytate_zn_molar_max: 15     # below 15 = acceptable zinc absorption (TODO)
+  reference_pattern: older_child
+
+ingredient_limits:             # share of blend, 0-1
+  sugar: {max: 0.10}
+  vegetable_oil: {max: 0.08}
+  micronutrient_premix: {max: 0.005}
+  groundnut_flour_roasted: {max: 0.15}
+
+max_ingredients: 6             # requires integer variables (TODO)
+
+track3:                        # adoption rules (hard constraints; toggle in UI)
+  carrier: uji
+  no_soaking: true
+  max_prep_minutes: 20

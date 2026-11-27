@@ -1,0 +1,104 @@
+{
+  "template_id": "school_uji",
+  "status": "optimal",
+  "blend": [
+    {
+      "id": "maize_flour",
+      "name": "Maize flour (sifted)",
+      "share": 0.7829
+    },
+    {
+      "id": "soy_flour_toasted",
+      "name": "Soy flour (full-fat toasted)",
+      "share": 0.2127
+    },
+    {
+      "id": "vegetable_oil",
+      "name": "Vegetable oil",
+      "share": 0.0043
+    }
+  ],
+  "per_100g": {
+    "energy_kcal": 380.0,
+    "protein_g": 14.0,
+    "fat_g": 7.506,
+    "fibre_g": 2.523,
+    "iron_mg": 5.141,
+    "zinc_mg": 2.373,
+    "phytate_mg": 888.425,
+    "tannin_pct": 0.021
+  },
+  "cost": {
+    "per_kg_kes": 98.31,
+    "per_serving_kes": 4.92,
+    "per_100g_protein_kes": 70.22
+  },
+  "quality": {
+    "diaas_est": null,
+    "pdcaas_est": null,
+    "limiting_amino_acid": null,
+    "phytate_zn_molar": 37.09
+  },
+  "constraints": [
+    {
+      "name": "energy_kcal",
+      "value": 380.0,
+      "limit": 380,
+      "kind": "min",
+      "ok": true
+    },
+    {
+      "name": "protein_g",
+      "value": 14.0,
+      "limit": 14,
+      "kind": "min",
+      "ok": true
+    },
+    {
+      "name": "fat_g",
+      "value": 7.506,
+      "limit": 6,
+      "kind": "min",
+      "ok": true
+    },
+    {
+      "name": "fibre_g",
+      "value": 2.523,
+      "limit": 4.0,
+      "kind": "max",
+      "ok": true
+    },
+    {
+      "name": "tannin_pct",
+      "value": 0.021,
+      "limit": 0.3,
+      "kind": "max",
+      "ok": true
+    },
+    {
+      "name": "cost_per_serving_kes",
+      "value": 4.92,
+      "limit": 10,
+      "kind": "max",
+      "ok": true
+    },
+    {
+      "name": "diaas_est",
+      "value": null,
+      "limit": 0.75,
+      "kind": "min",
+      "ok": false
+    },
+    {
+      "name": "phytate_zn_molar",
+      "value": 37.09278766577616,
+      "limit": 15,
+      "kind": "max",
+      "ok": false
+    }
+  ],
+  "warnings": [
+    "DIAAS not yet implemented (task O2)."
+  ],
+  "data_notice": "Using PLACEHOLDER ingredient data. Numbers are illustrative only; all quality scores are estimates."
+}
