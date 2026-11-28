@@ -1,0 +1,13 @@
+<section id="ai">
+<p class="eyebrow">Where the AI is</p>
+<h2>Each technique does the job it is good at</h2>
+<table>
+<tr><th style="width:24%">Component</th><th style="width:44%">What it does</th><th style="width:32%">What it never does</th></tr>
+<tr><td>Optimizer</td><td>Guarantees nutrition, cooking rules and price</td><td>Guess</td></tr>
+<tr><td>Taste loop (GP)</td><td>Learns liking; proposes the next 3 blends</td><td>Propose a failing blend</td></tr>
+<tr><td>Imputation (KNN)</td><td>Fills missing amino acids, with a flag</td><td>Overwrite measured data</td></tr>
+<tr><td>LLM (Claude)</td><td>Reads the brief; explains the result</td><td>Compute nutrient numbers</td></tr>
+</table>
+<p class="source">Every AI part has a fallback, so the demo runs with no key and no network.</p>
+<aside>Emphasise the right-hand column: this is why the AI is safe to use for food. The optimizer is a mixed-integer program and the source of truth for nutrition and cost. The taste loop is a Gaussian process with expected improvement. Imputation is k-nearest neighbours on food-table proximates. The LLM only fills a strictly validated JSON patch; it cannot change nutrient values. Fallbacks: rules parser, Markdown spec sheet, random picks.</aside>
+</section>

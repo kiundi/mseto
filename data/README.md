@@ -2,7 +2,7 @@
 
 This file is the **contract between the data workstream and everyone else**. The solver, UI and tests all read this format, so do not rename columns without agreeing with the team. You can add new columns; `tests/test_data_contract.py` only checks the required ones.
 
-`ingredients_sample.csv` holds **placeholder numbers** so the rest of the team can build before real data lands. The data workstream's job is to produce `ingredients.csv` with real, sourced values. `mseto.data_loader.load_ingredients()` uses `ingredients.csv` when it exists and falls back to the sample otherwise.
+`ingredients.csv` holds **real, sourced values** built by `scripts/build_ingredients.py`; every source and caveat is in [SOURCES.md](SOURCES.md). `ingredients_sample.csv` keeps the original placeholder numbers (some tests pin to it). `mseto.data_loader.load_ingredients()` uses `ingredients.csv` when it exists and falls back to the sample otherwise; `load_ingredients(county="Kisumu")` swaps in that county's prices from `prices.csv`.
 
 | Column | Unit | Meaning |
 |---|---|---|
@@ -20,9 +20,14 @@ This file is the **contract between the data workstream and everyone else**. The
 | `requires_soaking` | bool | True if the household must soak it first |
 | `source` | – | Where the numbers came from: `KFCT2018:<code>`, `FDC:<fdcId>`, `PhyFoodComp`, or `PLACEHOLDER` |
 | `notes` | – | Free text |
+| `water_g` | g per 100 g | *Optional.* Moisture; needed for templates with `dry_matter_basis` |
+| `aa_imputed` | bool | *Optional.* True if any amino acid in this row was predicted by `mseto.impute` (task D6) rather than measured |
 
-## Sources (see the research report for caveats)
+## `prices.csv`
+One row per ingredient and county: `id, county, market, price_kes_per_kg, date, source`, plus `commodity`, `commodity_price_kes_per_kg`, `price_basis` (wholesale/retail/fixed), `processing_cost_kes_per_kg` and `n_obs`. `price_kes_per_kg` = commodity price + processing cost.
+
+## Sources (details in SOURCES.md)
 - Kenya Food Composition Tables 2018: proximates, minerals, phytate, some amino acids. No explicit licence, so credit the source.
 - USDA FoodData Central API: fills amino acid gaps (CC0, free API key).
 - FAO/INFOODS PhyFoodComp and uPulses: phytate, processed pulses.
-- Prices: WFP/HDX (data ends Aug 2024), IFPRI monthly reports, KAMIS (no API), or your own market survey. Record the date.
+- Prices: KAMIS (kamis.kilimo.go.ke, scraped by the build script) and WFP/HDX (now updated to Oct 2026). Record the date.

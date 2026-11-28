@@ -2,9 +2,11 @@ pandas>=2.0
 pulp>=2.8,<3        # pulp 3+/4 changed the API; 2.x bundles the CBC solver on all OSes
 pyyaml>=6.0
 jsonschema>=4.0
-streamlit>=1.35
+streamlit>=1.50
 pytest>=8.0
-openpyxl>=3.1       # reading the KFCT 2018 Excel file
-requests>=2.31      # USDA FoodData Central API
-# Stretch (task O6, Bayesian optimization) - install only if you take that task:
+openpyxl>=3.1       # docs/hand_calc_maize_bean.xlsx
+scikit-learn>=1.4  # Gaussian process for the taste loop (O7), amino acid imputation (D6)
+anthropic>=2.14    # Claude for the brief parser and spec-sheet explanation (A4); used only when ANTHROPIC_API_KEY is set
+# Optional: Ax (Meta's BO platform) as an alternative to the sklearn GP in task O7.
+# It pulls in torch, so it is NOT installed by default:
 # ax-platform

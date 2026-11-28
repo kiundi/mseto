@@ -1,0 +1,7 @@
+key,cost_kes_per_kg,phytate_factor,description,source
+none,0,1.0,"Bought ready to use",n/a
+mill,10,1.0,"Cleaning and hammer-milling whole grain to flour","ASSUMPTION: typical toll-milling charge; replace with miller quotes (task D4)"
+precook_mill,45,1.0,"Cleaning, boiling/steam precooking, drying and milling (removes soaking and long cooking)","ASSUMPTION: energy, labour and ~10% mass loss; replace with miller quotes. Phytate not adjusted: no cited reduction for precooked flour, so raw value kept (conservative)"
+roast_mill,25,1.0,"Dry-roasting and milling","ASSUMPTION: replace with miller quotes. Phytate not adjusted (conservative)"
+toast_mill,30,1.0,"Dehulling, toasting (urease inactivation) and milling","ASSUMPTION: replace with miller quotes. Phytate not adjusted (conservative)"
+ferment_dry,20,0.62,"Soaking/lactic fermentation of maize flour, then drying","Cost ASSUMPTION. Phytate x0.62: soaking unrefined maize flour reduced IP-5+IP-6 by 38% (Gibson & Hotz 2001, Br J Nutr 85 Suppl 2:S159-S166); fermentation can reduce more (up to 90%, Svanberg et al. 1993), so 38% is conservative"

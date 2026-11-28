@@ -1,30 +1,38 @@
+# Product template: the contract between the product/research workstream and the solver.
+# Every number has a source comment. "ASSUMPTION" = a design choice to confirm with partners.
+# Full references: docs/template_sources.md
 id: complementary_6_23m
 name: Complementary porridge (6-23 months)
 description: Fortified porridge flour for infants and young children.
-serving_g: 40                  # ASSUMPTION
-max_cost_per_serving_kes: 12
+serving_g: 40                  # ASSUMPTION: dry flour per child serving; confirm with partners
+max_cost_per_serving_kes: 12   # ASSUMPTION: design target
+
+dry_matter_basis: [energy_kcal, protein_g, fat_g, fibre_g]   # these limits are per 100 g dry matter
 
 nutrients_per_100g:
-  energy_kcal: {min: 410}      # WFP Super Cereal Plus
-  protein_g:   {min: 16}       # WFP Super Cereal Plus
-  fat_g:       {min: 9}        # WFP Super Cereal Plus
-  fibre_g:     {max: 2.9}      # WFP Super Cereal Plus
-  tannin_pct:  {max: 0.3}      # KS 2839-3:2023
+  energy_kcal: {min: 400}      # UNICEF/WFP Super Cereal Plus (CSB++) spec, per 100 g DM (USAID SCP 2016: 410)
+  protein_g:   {min: 16}       # UNICEF CSB++ and USAID SCP 2016 spec, per 100 g DM
+  fat_g:       {min: 9}        # UNICEF CSB++ and USAID SCP 2016 spec, per 100 g DM
+  fibre_g:     {max: 5}        # Codex CXG 8-1991 (rev. 2013) s.6.5.2: dietary fibre <= 5 g/100 g dry weight
+  tannin_pct:  {max: 0.3}      # KS 2839-3:2023 Table 1 (blended flour), % m/m
 
 quality:
-  diaas_min: 0.85
-  phytate_zn_molar_max: 15
-  reference_pattern: child_6m_3y
+  diaas_min: 0.85              # ASSUMPTION: design target between FAO 2013 "good" (0.75) and "excellent" (1.00)
+  phytate_zn_molar_max: 15     # WHO/FAO 2004 Vitamin & mineral requirements: >15 = low zinc bioavailability
+  reference_pattern: child_6m_3y   # FAO 2013 (FNP 92) scoring pattern, child 6 months-3 years
 
 ingredient_limits:
-  sugar: {max: 0.10}
-  vegetable_oil: {max: 0.10}
-  micronutrient_premix: {max: 0.005}
-  groundnut_flour_roasted: {max: 0.10}
+  sugar: {max: 0.10}           # ASSUMPTION: WHO advises limiting free sugars; 10% cap as a design limit
+  vegetable_oil: {max: 0.10}   # ASSUMPTION: rancidity/shelf-life limit for a dry flour
+  micronutrient_premix: {max: 0.005}   # KS 2839-3:2023 Annex A: 0.5% of the Mseto premix = Zn 80 mg/kg (the max)
+  groundnut_flour_roasted: {max: 0.10} # ASSUMPTION: aflatoxin and allergen exposure cap
 
-max_ingredients: 6
+# exclude_ingredients: []     # optional: ingredient ids the solver must not use. Usually set
+#                              # by a brief ("no soy" -> [soy_flour_toasted]); see mseto/brief.py
+
+max_ingredients: 6             # ASSUMPTION: practical limit for a small mill
 
 track3:
   carrier: uji
-  no_soaking: true
-  max_prep_minutes: 20
+  no_soaking: true             # Track 3 adoption rule: no household soaking
+  max_prep_minutes: 20         # Track 3 adoption rule: cooks like familiar uji
