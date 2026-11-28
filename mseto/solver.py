@@ -2,7 +2,8 @@
 
 Constraints:
   - shares sum to 1, ingredient min/max limits
-  - nutrient min/max per 100 g from the template
+  - nutrient min/max per 100 g from the template (as-is, or per 100 g dry matter for
+    nutrients listed in the optional template key dry_matter_basis; needs a water_g column)
   - max cost per serving
   - Track 3 hard rules: no-soaking and max-prep-time filters
   - optional template key exclude_ingredients (set by a brief, e.g. "no soy")
@@ -101,12 +102,22 @@ def solve_shares(ing, template, track3_overrides=None, extra_limits=None, object
             if "min" in lim:
                 prob += x[i] >= lim["min"], f"min_share_{i}"
 
+    dm = set(template.get("dry_matter_basis") or [])
     for nut, lim in limits.items():
-        expr = pulp.lpSum(x[i] * v[i][nut] for i in ids)
-        if "min" in lim:
-            prob += expr >= lim["min"], f"min_{nut}"
-        if "max" in lim:
-            prob += expr <= lim["max"], f"max_{nut}"
+        for kind in ("min", "max"):
+            if kind not in lim:
+                continue
+            if nut in dm:
+                # per 100 g dry matter: sum x*n / sum x*(100-w)/100 vs L, which is linear as
+                # sum x*(n - L*(100-w)/100) vs 0
+                expr = pulp.lpSum(x[i] * (v[i][nut] - lim[kind] * dry_fraction(v[i])) for i in ids)
+                bound = 0
+            else:
+                expr, bound = pulp.lpSum(x[i] * v[i][nut] for i in ids), lim[kind]
+            if kind == "min":
+                prob += expr >= bound, f"min_{nut}"
+            else:
+                prob += expr <= bound, f"max_{nut}"
 
     if template.get("max_cost_per_serving_kes") is not None:
         prob += cost_per_kg * serving_kg <= template["max_cost_per_serving_kes"], "max_cost"
@@ -143,9 +154,21 @@ def solve_shares(ing, template, track3_overrides=None, extra_limits=None, object
     return {i: x[i].value() for i in ids if x[i].value() and x[i].value() > 1e-6}, status
 
 
+def dry_fraction(row):
+    """Dry-matter fraction of an ingredient (row is a dict or Series). Missing water -> 0."""
+    w = row.get("water_g", 0.0)
+    return (100.0 - (0.0 if w is None or w != w else float(w))) / 100.0
+
+
+def blend_dry_fraction(shares, ing):
+    return sum(s * dry_fraction(ing.loc[i]) for i, s in shares.items())
+
+
 def build_result(shares, ing, template, limits=None):
     limits = limits or template.get("nutrients_per_100g", {})
     per_100g = {n: round(nutrition.blend_per_100g(shares, ing, n), 3) for n in NUTRIENTS}
+    dm = set(template.get("dry_matter_basis") or [])
+    dmf = blend_dry_fraction(shares, ing) if dm else 1.0
     per_kg = sum(s * float(ing.loc[i, "price_kes_per_kg"]) for i, s in shares.items())
     protein = per_100g["protein_g"]
     q = template.get("quality", {})
@@ -157,9 +180,14 @@ def build_result(shares, ing, template, limits=None):
     for nut, lim in limits.items():
         for kind in ("min", "max"):
             if kind in lim:
-                v = per_100g.get(nut)
-                ok = v >= lim[kind] - 1e-6 if kind == "min" else v <= lim[kind] + 1e-6
-                checks.append({"name": nut, "value": v, "limit": lim[kind], "kind": kind, "ok": ok})
+                v = nutrition.blend_per_100g(shares, ing, nut)
+                name = nut
+                if nut in dm and dmf > 0:
+                    v, name = v / dmf, f"{nut}_dm"     # per 100 g dry matter
+                tol = 1e-6 * max(1.0, abs(lim[kind]))
+                ok = v >= lim[kind] - tol if kind == "min" else v <= lim[kind] + tol
+                v = round(v, 3)
+                checks.append({"name": name, "value": v, "limit": lim[kind], "kind": kind, "ok": ok})
     cost_serving = per_kg * template["serving_g"] / 1000
     if template.get("max_cost_per_serving_kes") is not None:
         lim = template["max_cost_per_serving_kes"]

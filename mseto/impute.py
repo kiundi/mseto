@@ -34,19 +34,42 @@ def impute_amino_acids(ing: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
     uncertainty_df: same index as `ing`, columns AMINO_ACIDS, holding the prediction's standard
                     deviation (mg/g protein) for imputed cells and NaN elsewhere.
 
-    TODO(D6): implement. Suggested recipe:
-      1. mask = rows_needing_imputation(ing).
-      2. For each amino acid a, for each row with a missing value:
-           training rows = same `group`, protein_g > 5, a is known.
-           X = FEATURES standardized (sklearn.preprocessing.StandardScaler fitted on the group).
-           Model: sklearn.neighbors.KNeighborsRegressor(n_neighbors=3, weights="distance"),
-           with uncertainty = std of the neighbours' values. Or GaussianProcessRegressor with
-           return_std=True. If the group has fewer than 2 known rows, fall back to all
-           protein foods and widen the uncertainty.
-      3. Fill only NaN cells, never overwrite measured values. Set aa_imputed per row.
-      4. Record "imputed (D6, KNN on group proximates)" in the row's `source` or `notes`.
-    A sanity check on the sample data: KNN with k=3 on group proximates predicts hidden legume
-    lysine within ~5%. Done when tests/test_impute.py passes without xfail.
+    Method: for each amino acid, a distance-weighted k-nearest-neighbour regression
+    (k = 3) on standardized FEATURES, trained on foods of the same `group` with protein above
+    the threshold and a measured value. Uncertainty is the standard deviation of the
+    neighbours' values. If the group has fewer than 2 such foods, all protein foods are used.
+    Measured values are never overwritten.
     """
+    from sklearn.neighbors import KNeighborsRegressor
+    from sklearn.preprocessing import StandardScaler
+
+    filled = ing.copy()
     uncertainty = pd.DataFrame(np.nan, index=ing.index, columns=AMINO_ACIDS)
-    return ing.copy(), uncertainty
+    mask = rows_needing_imputation(ing)
+    filled["aa_imputed"] = False
+    if not mask.any():
+        return filled, uncertainty
+
+    protein_foods = ing["protein_g"] > PROTEIN_THRESHOLD_G
+    for i in ing.index[mask]:
+        for a in AMINO_ACIDS:
+            if pd.notna(ing.loc[i, a]):
+                continue
+            known = protein_foods & ing[a].notna() & (ing["group"] == ing.loc[i, "group"])
+            if known.sum() < 2:
+                known = protein_foods & ing[a].notna()
+            train = ing[known]
+            scaler = StandardScaler().fit(train[FEATURES])
+            k = min(3, len(train))
+            model = KNeighborsRegressor(n_neighbors=k, weights="distance")
+            model.fit(scaler.transform(train[FEATURES]), train[a])
+            x = scaler.transform(ing.loc[[i], FEATURES])
+            filled.loc[i, a] = float(model.predict(x)[0])
+            _, idx = model.kneighbors(x)
+            uncertainty.loc[i, a] = float(train[a].iloc[idx[0]].std(ddof=0))
+        filled.loc[i, "aa_imputed"] = True
+        note = "amino acids imputed (D6: KNN on group proximates)"
+        if "notes" in filled.columns:
+            prev = filled.loc[i, "notes"]
+            filled.loc[i, "notes"] = note if pd.isna(prev) or not str(prev) else f"{prev}; {note}"
+    return filled, uncertainty

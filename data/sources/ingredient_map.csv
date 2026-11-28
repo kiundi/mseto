@@ -1,0 +1,16 @@
+id,name,group,process_variant,kfct_code,fdc_id,digestibility_key,tannin_key,price_commodity,process_key,prep_minutes,requires_soaking
+maize_flour,Maize flour (sifted),cereal,raw,01020,172015,maize,none,maize_flour,none,15,False
+maize_flour_fermented,Maize flour (fermented),cereal,fermented,01020,172015,maize,none,maize_flour,ferment_dry,15,False
+sorghum_flour,White sorghum flour,cereal,raw,01040,168943,sorghum,white_sorghum,white_sorghum,mill,15,False
+millet_flour,Finger millet flour,cereal,raw,01026,,millet,finger_millet,finger_millet,mill,15,False
+bean_flour_precooked,Bean flour (precooked),legume,precooked,03004,173744,beans,none,beans_rosecoco,precook_mill,10,False
+beans_dry,Dry beans (whole),legume,raw,03004,173744,beans,none,beans_rosecoco,none,150,True
+cowpea_flour_precooked,Cowpea flour (precooked),legume,precooked,03011,173758,beans,none,cowpeas,precook_mill,10,False
+green_gram_flour,Green gram flour (roasted),legume,roasted,03019,174256,beans,none,green_grams,roast_mill,10,False
+pigeon_pea_flour,Pigeon pea flour (precooked),legume,precooked,03021,172436,beans,none,pigeon_peas,precook_mill,10,False
+soy_flour_toasted,Soy flour (full-fat toasted),legume,toasted,03013,174274,soy_flour,none,soybeans,toast_mill,10,False
+groundnut_flour_roasted,Groundnut flour (roasted),legume,roasted,10009,173806,peanut,none,groundnuts,roast_mill,5,False
+sugar,Sugar,other,raw,11003,,none,none,sugar,none,0,False
+vegetable_oil,Vegetable oil (sunflower),other,raw,09013,,none,none,sunflower_oil,none,0,False
+micronutrient_premix,Fe/Zn micronutrient premix,premix,raw,,,none,none,premix,none,0,False
+skim_milk_powder,Skimmed milk powder,other,raw,06017,,milk,none,skim_milk_powder,none,0,False

@@ -26,7 +26,7 @@ def test_taste_tab_renders_and_runs_rounds(monkeypatch):
 def test_brief_box_drives_the_template(monkeypatch):
     monkeypatch.delenv("LLM_API_KEY", raising=False)
     at = AppTest.from_file(APP, default_timeout=60).run()
-    at.text_area(key="brief_text").input("cheap uji for nursery kids, under 8 bob a cup, no soy").run()
+    at.text_area(key="brief_text").input("cheap uji for nursery kids, under 10 bob a cup, no soy").run()
     assert not at.exception
     assert len(at.metric) >= 4
     assert any("Complementary" in i.value for i in at.sidebar.info)

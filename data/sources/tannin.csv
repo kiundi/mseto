@@ -1,0 +1,4 @@
+key,tannin_pct,source,confidence
+none,0.0,"Not a sorghum/millet ingredient: KS 2839-3 tannin limit is tested with KS ISO 9648 (sorghum method); treated as 0, not measured",low
+white_sorghum,0.0,"White sorghums without a pigmented testa are non-tannin types (Taylor & Duodu 2015, J Sci Food Agric 95:225-237). Verify each lot with KS ISO 9648",medium
+finger_millet,1.34,"ASSUMPTION: midpoint of 0.60-2.08 g catechin eq./100 g (db) reported for high-tannin (brown) finger millet types (Siwela 2009, PhD thesis, Univ. Pretoria; Siwela et al. 2007, Cereal Chem 84:169). Light-coloured types are much lower. Verify each lot with KS ISO 9648",low

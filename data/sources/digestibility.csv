@@ -1,0 +1,9 @@
+key,value,source,confidence
+maize,0.85,"FAO/WHO/UNU 1985 (WHO TRS 724) Table 36: Maize 85% true protein digestibility (human, faecal)",medium
+millet,0.79,"FAO/WHO/UNU 1985 Table 36: Millet 79%",medium
+sorghum,0.79,"ASSUMPTION: not in FAO/WHO/UNU 1985 Table 36; millet value used. Cooked sorghum protein digestibility is known to be low (kafirin cross-linking; Taylor & Duodu 2015), so this may overestimate",low
+beans,0.78,"FAO/WHO/UNU 1985 Table 36: Beans 78% (applied to kidney bean; also used for cowpea, green gram, pigeon pea as nearest class)",medium
+soy_flour,0.86,"FAO/WHO/UNU 1985 Table 36: Soyflour 86%",medium
+peanut,0.95,"FAO/WHO/UNU 1985 Table 36: Peanut butter 95%",medium
+none,0.0,"No protein",high
+milk,0.95,"FAO/WHO/UNU 1985 Table 36: Milk, cheese 95%",medium

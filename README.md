@@ -1,6 +1,6 @@
 # Mseto
 
-**An AI blend designer for affordable Kenyan protein foods.** Small millers, food SMEs and school-meal suppliers describe the product they want (e.g. *"cheap uji for nursery kids, under 8 bob a cup, no soy"*). Mseto finds the cheapest blend of local cereals and legumes that meets nutrition and protein-quality targets, cooks like a familiar Kenyan food and fits a price per serving. It then learns which of those blends people like best in a few taste-panel rounds.
+**An AI blend designer for affordable Kenyan protein foods.** Small millers, food SMEs and school-meal suppliers describe the product they want (e.g. *"cheap uji for nursery kids, under 10 bob a cup, no soy"*). Mseto finds the cheapest blend of local cereals and legumes that meets nutrition and protein-quality targets, cooks like a familiar Kenyan food and fits a price per serving. It then learns which of those blends people like best in a few taste-panel rounds.
 
 > ⚠️ `data/ingredients_sample.csv` contains **placeholder numbers**. Do not quote any output until the data workstream replaces them with sourced values.
 
@@ -28,7 +28,7 @@ Each component has a working fallback (random proposals, a regex brief parser, a
 
 ## How the pieces fit
 ```
-"cheap uji, under 8 bob, no soy" ──► mseto/brief.py (LLM or rules → validated patch)
+"cheap uji, under 10 bob, no soy" ──► mseto/brief.py (LLM or rules → validated patch)
                                                  │
 data/ingredients*.csv ──► mseto/data_loader.py ──┤      (built by scripts/build_ingredients.py,
 templates/*.yaml ────────────────────────────────┤       gaps filled by mseto/impute.py)

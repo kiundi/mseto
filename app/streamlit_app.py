@@ -21,7 +21,7 @@ ing = load_ingredients()
 st.sidebar.subheader("Describe your product")
 brief_text = st.sidebar.text_area(
     "Describe your product", key="brief_text", label_visibility="collapsed",
-    placeholder="e.g. cheap uji for nursery kids, under 8 bob a cup, no soy")
+    placeholder="e.g. cheap uji for nursery kids, under 10 bob a cup, no soy")
 if brief_text.strip():
     template = brief.brief_to_template(brief_text, ing)
     b = template["brief"]

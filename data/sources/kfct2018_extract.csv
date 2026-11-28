@@ -1,0 +1,13 @@
+kfct_code,kfct_name,water_g,energy_kcal,protein_g,fat_g,fibre_g,iron_mg,zinc_mg,phytate_mg,phytate_code,phytate_source_water_g,pdf_pages
+01020,"Maize meal, sifted, fortified, packaged, raw",12.7,352,6.8,3,4.5,3.6,4.36,622,01020,,"48-49; phytate 188"
+01040,"Sorghum, grain, white, flour",11.8,341,10.8,3.5,11.9,6.4,1.69,532,01039,11.8,"54-55; phytate 188 (white grain 01039; flour not listed)"
+01026,"Millet, finger, flour",11.3,306,7.4,2,22.6,18.5,1.7,,,,"48-49; no phytate in KFCT"
+03004,"Beans, kidney, dry, raw",12.1,305,20.5,2,21.2,6.4,2.78,623,03004,,"63-64; phytate 188"
+03011,"Cowpeas, dry, raw",12.4,313,25.3,1.1,14.3,5.97,3.37,543,03011,,"69-70; phytate 188"
+03019,"Gram, green, dry, raw",11.6,311,27.2,1.7,16.7,7.6,2.62,368,03019,,"72-73; phytate 188"
+03021,"Pigeon peas, dry, raw",12.1,303,20.9,2.1,22.1,5.4,2.9,585,03021,,"75-76; phytate 188"
+03013,"Flour, soya, full fat",7,437,37,20.2,9.41,6.25,3.84,425,03022,12.7,"69-70; phytate 188 (soybean dry 03022, rescaled to flour dry matter)"
+10009,"Nut, ground nut, with skin, unsalted, dry, raw",5.9,593,20.1,48.4,8.3,5.5,2.24,589,10009,,"141-142; phytate 188"
+11003,"Sugar, white, granulated or lump",0,400,0,0,0,0,0,0,,,"144-145"
+09013,"Sun flower oil",0,900,0,100,0,0,0,0,,,"138-139"
+06017,"Milk, cow, powder, skimmed",4.1,361,37.2,0.9,0,0.4,3.83,0,,,"111-112; animal food, no phytate"

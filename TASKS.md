@@ -96,7 +96,7 @@ Owns: `templates/`, `docs/`, the pitch deck
 | Step | Time | What happens on screen | What we say |
 |---|---|---|---|
 | 1. Problem | 0:30 | Title slide | Protein-rich flours cost too much and taste unfamiliar; small millers can't afford a food technologist |
-| 2. Brief | 0:30 | Type *"cheap uji for nursery kids, under 8 bob a cup, no soy"* in **Describe your product** | The AI reads a plain brief into a checked template: right product, KES 8 cap, soy excluded |
+| 2. Brief | 0:30 | Type *"cheap uji for nursery kids, under 10 bob a cup, no soy"* in **Describe your product** | The AI reads a plain brief into a checked template: right product, KES 8 cap, soy excluded |
 | 3. Blend + checks | 0:40 | **Blend designer** tab: metrics, blend chart, all-green constraint table | The optimizer *guarantees* nutrition and price. The AI never does the maths |
 | 4. Price shock | 0:30 | Price shock: beans +30% | The blend re-optimizes in a second and stays within budget |
 | 5. Taste loop | 1:00 | **Taste-test loop** tab: press **Simulate a panel round** 3 times | Each round, the model learns from 3 tastings and proposes better blends, only from optimizer-approved ones. Best score climbs faster than random picks. (Synthetic panel, clearly labelled) |

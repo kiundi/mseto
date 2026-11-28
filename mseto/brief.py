@@ -1,6 +1,6 @@
 """Plain-language brief -> product template. Owner: app/LLM workstream (task A4, MVP).
 
-An SME types something like "cheap uji for nursery kids, under 8 bob a cup, no soy". We turn it
+An SME types something like "cheap uji for nursery kids, under 10 bob a cup, no soy". We turn it
 into (base template id, patch), validate the patch against a strict allowlist, and apply it to
 the base template. The solver then does all the nutrition maths.
 

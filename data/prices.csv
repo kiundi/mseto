@@ -1,0 +1,46 @@
+id,county,market,price_kes_per_kg,date,source,commodity,commodity_price_kes_per_kg,price_basis,processing_cost_kes_per_kg,n_obs
+maize_flour,Nairobi,median of 1 Nairobi markets,76.8,2026-11-11,"KAMIS Maize Flour (retail, Nairobi, 90 days to 2026-11-11)",maize_flour,76.8,retail,0.0,166
+maize_flour,Kisumu,median of 3 Kisumu markets,71.2,2026-11-24,"KAMIS Maize Flour (wholesale, Kisumu, 90 days to 2026-11-24)",maize_flour,71.2,wholesale,0.0,4
+maize_flour,Uasin-Gishu,median of 11 national markets,75.0,2026-11-27,"KAMIS Maize Flour (wholesale, national fallback, 90 days to 2026-11-27)",maize_flour,75.0,wholesale,0.0,18
+maize_flour_fermented,Nairobi,median of 1 Nairobi markets,96.8,2026-11-11,"KAMIS Maize Flour (retail, Nairobi, 90 days to 2026-11-11)",maize_flour,76.8,retail,20.0,166
+maize_flour_fermented,Kisumu,median of 3 Kisumu markets,91.2,2026-11-24,"KAMIS Maize Flour (wholesale, Kisumu, 90 days to 2026-11-24)",maize_flour,71.2,wholesale,20.0,4
+maize_flour_fermented,Uasin-Gishu,median of 11 national markets,95.0,2026-11-27,"KAMIS Maize Flour (wholesale, national fallback, 90 days to 2026-11-27)",maize_flour,75.0,wholesale,20.0,18
+sorghum_flour,Nairobi,median of 1 Nairobi markets,76.7,2026-10-05,"KAMIS White Sorghum (wholesale, Nairobi, 90 days to 2026-10-05)",white_sorghum,66.7,wholesale,10.0,12
+sorghum_flour,Kisumu,median of 1 Kisumu markets,65.6,2026-11-24,"KAMIS White Sorghum (wholesale, Kisumu, 90 days to 2026-11-24)",white_sorghum,55.6,wholesale,10.0,4
+sorghum_flour,Uasin-Gishu,median of 15 national markets,76.7,2026-11-26,"KAMIS White Sorghum (wholesale, national fallback, 90 days to 2026-11-26)",white_sorghum,66.7,wholesale,10.0,71
+millet_flour,Nairobi,median of 1 Nairobi markets,115.6,2026-11-25,"KAMIS Finger Millet (wholesale, Nairobi, 90 days to 2026-11-25)",finger_millet,105.6,wholesale,10.0,33
+millet_flour,Kisumu,median of 5 Kisumu markets,160.0,2026-11-26,"KAMIS Finger Millet (wholesale, Kisumu, 90 days to 2026-11-26)",finger_millet,150.0,wholesale,10.0,25
+millet_flour,Uasin-Gishu,median of 6 Uasin-Gishu markets,160.0,2026-11-27,"KAMIS Finger Millet (wholesale, Uasin-Gishu, 90 days to 2026-11-27)",finger_millet,150.0,wholesale,10.0,32
+bean_flour_precooked,Nairobi,median of 1 Nairobi markets,189.4,2026-11-25,"KAMIS Beans Rosecoco (wholesale, Nairobi, 90 days to 2026-11-25)",beans_rosecoco,144.4,wholesale,45.0,32
+bean_flour_precooked,Kisumu,median of 5 Kisumu markets,185.0,2026-11-24,"KAMIS Beans Rosecoco (wholesale, Kisumu, 90 days to 2026-11-24)",beans_rosecoco,140.0,wholesale,45.0,24
+bean_flour_precooked,Uasin-Gishu,median of 6 Uasin-Gishu markets,195.0,2026-11-27,"KAMIS Beans Rosecoco (wholesale, Uasin-Gishu, 90 days to 2026-11-27)",beans_rosecoco,150.0,wholesale,45.0,62
+beans_dry,Nairobi,median of 1 Nairobi markets,144.4,2026-11-25,"KAMIS Beans Rosecoco (wholesale, Nairobi, 90 days to 2026-11-25)",beans_rosecoco,144.4,wholesale,0.0,32
+beans_dry,Kisumu,median of 5 Kisumu markets,140.0,2026-11-24,"KAMIS Beans Rosecoco (wholesale, Kisumu, 90 days to 2026-11-24)",beans_rosecoco,140.0,wholesale,0.0,24
+beans_dry,Uasin-Gishu,median of 6 Uasin-Gishu markets,150.0,2026-11-27,"KAMIS Beans Rosecoco (wholesale, Uasin-Gishu, 90 days to 2026-11-27)",beans_rosecoco,150.0,wholesale,0.0,62
+cowpea_flour_precooked,Nairobi,median of 1 Nairobi markets,152.8,2026-11-25,"KAMIS Cowpeas (wholesale, Nairobi, 90 days to 2026-11-25)",cowpeas,107.8,wholesale,45.0,34
+cowpea_flour_precooked,Kisumu,median of 5 Kisumu markets,220.0,2026-11-26,"KAMIS Cowpeas (wholesale, Kisumu, 90 days to 2026-11-26)",cowpeas,175.0,wholesale,45.0,24
+cowpea_flour_precooked,Uasin-Gishu,median of 4 Uasin-Gishu markets,195.0,2026-11-26,"KAMIS Cowpeas (wholesale, Uasin-Gishu, 90 days to 2026-11-26)",cowpeas,150.0,wholesale,45.0,16
+green_gram_flour,Nairobi,median of 2 Nairobi markets,163.9,2026-11-25,"KAMIS Green Grams (wholesale, Nairobi, 90 days to 2026-11-25)",green_grams,138.9,wholesale,25.0,38
+green_gram_flour,Kisumu,median of 5 Kisumu markets,175.0,2026-11-26,"KAMIS Green Grams (wholesale, Kisumu, 90 days to 2026-11-26)",green_grams,150.0,wholesale,25.0,33
+green_gram_flour,Uasin-Gishu,median of 6 Uasin-Gishu markets,200.0,2026-11-27,"KAMIS Green Grams (wholesale, Uasin-Gishu, 90 days to 2026-11-27)",green_grams,175.0,wholesale,25.0,66
+pigeon_pea_flour,Nairobi,median of 1 Nairobi markets,141.7,2026-11-25,"KAMIS Pigeon peas (wholesale, Nairobi, 90 days to 2026-11-25)",pigeon_peas,96.7,wholesale,45.0,33
+pigeon_pea_flour,Kisumu,median of 1 Kisumu markets,185.0,2026-11-15,"KAMIS Pigeon peas (retail, Kisumu, 90 days to 2026-11-15)",pigeon_peas,140.0,retail,45.0,9
+pigeon_pea_flour,Uasin-Gishu,median of 19 national markets,145.0,2026-11-27,"KAMIS Pigeon peas (wholesale, national fallback, 90 days to 2026-11-27)",pigeon_peas,100.0,wholesale,45.0,155
+soy_flour_toasted,Nairobi,-,145.0,2026-11-27,"Mkulima Online soya bean listing, KES 110-115/kg, accessed 2026-11-27 (asking price; LOW CONFIDENCE - no KAMIS/WFP series)",soybeans,115.0,fixed,30.0,0
+soy_flour_toasted,Kisumu,-,145.0,2026-11-27,"Mkulima Online soya bean listing, KES 110-115/kg, accessed 2026-11-27 (asking price; LOW CONFIDENCE - no KAMIS/WFP series)",soybeans,115.0,fixed,30.0,0
+soy_flour_toasted,Uasin-Gishu,-,145.0,2026-11-27,"Mkulima Online soya bean listing, KES 110-115/kg, accessed 2026-11-27 (asking price; LOW CONFIDENCE - no KAMIS/WFP series)",soybeans,115.0,fixed,30.0,0
+groundnut_flour_roasted,Nairobi,median of 2 Nairobi markets,235.0,2026-10-05,"KAMIS Ground Nuts (wholesale, Nairobi, 90 days to 2026-10-05)",groundnuts,210.0,wholesale,25.0,14
+groundnut_flour_roasted,Kisumu,median of 5 Kisumu markets,300.0,2026-11-26,"KAMIS Ground Nuts (wholesale, Kisumu, 90 days to 2026-11-26)",groundnuts,275.0,wholesale,25.0,54
+groundnut_flour_roasted,Uasin-Gishu,median of 6 Uasin-Gishu markets,225.0,2026-11-27,"KAMIS Ground Nuts (wholesale, Uasin-Gishu, 90 days to 2026-11-27)",groundnuts,200.0,wholesale,25.0,61
+sugar,Nairobi,median of 12 national markets,150.0,2026-10-15,"WFP/HDX Sugar (retail, national fallback, 90 days to 2026-10-15)",sugar,150.0,retail,0.0,31
+sugar,Kisumu,median of 12 national markets,150.0,2026-10-15,"WFP/HDX Sugar (retail, national fallback, 90 days to 2026-10-15)",sugar,150.0,retail,0.0,31
+sugar,Uasin-Gishu,median of 12 national markets,150.0,2026-10-15,"WFP/HDX Sugar (retail, national fallback, 90 days to 2026-10-15)",sugar,150.0,retail,0.0,31
+vegetable_oil,Nairobi,median of 2 national markets,489.1,2026-11-22,"KAMIS Sunflower Oil (retail, national fallback, 90 days to 2026-11-22)",sunflower_oil,489.1,retail,0.0,12
+vegetable_oil,Kisumu,median of 1 Kisumu markets,489.1,2026-11-22,"KAMIS Sunflower Oil (retail, Kisumu, 90 days to 2026-11-22)",sunflower_oil,489.1,retail,0.0,11
+vegetable_oil,Uasin-Gishu,median of 2 national markets,489.1,2026-11-22,"KAMIS Sunflower Oil (retail, national fallback, 90 days to 2026-11-22)",sunflower_oil,489.1,retail,0.0,12
+micronutrient_premix,Nairobi,-,4000.0,2026-11-27,ASSUMPTION: Fe/Zn premix supplier price,premix,4000.0,fixed,0.0,0
+micronutrient_premix,Kisumu,-,4000.0,2026-11-27,ASSUMPTION: Fe/Zn premix supplier price,premix,4000.0,fixed,0.0,0
+micronutrient_premix,Uasin-Gishu,-,4000.0,2026-11-27,ASSUMPTION: Fe/Zn premix supplier price,premix,4000.0,fixed,0.0,0
+skim_milk_powder,Nairobi,-,900.0,2026-11-27,"Bulk 25 kg skimmed milk powder listings, KES 888-1,060/kg (Jiji/Mybigorder, accessed 2026-11-27; asking prices, LOW CONFIDENCE)",skim_milk_powder,900.0,fixed,0.0,0
+skim_milk_powder,Kisumu,-,900.0,2026-11-27,"Bulk 25 kg skimmed milk powder listings, KES 888-1,060/kg (Jiji/Mybigorder, accessed 2026-11-27; asking prices, LOW CONFIDENCE)",skim_milk_powder,900.0,fixed,0.0,0
+skim_milk_powder,Uasin-Gishu,-,900.0,2026-11-27,"Bulk 25 kg skimmed milk powder listings, KES 888-1,060/kg (Jiji/Mybigorder, accessed 2026-11-27; asking prices, LOW CONFIDENCE)",skim_milk_powder,900.0,fixed,0.0,0

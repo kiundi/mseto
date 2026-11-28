@@ -1,36 +1,41 @@
 # Product template: the contract between the product/research workstream and the solver.
-# Every number here needs a source comment. Targets are borrowed from WFP Super Cereal Plus
-# because Kenyan standards set no protein minimum.
+# Every number has a source comment. "ASSUMPTION" = a design choice to confirm with partners.
+# Kenyan standards set no protein minimum for blended flours, so quality targets are borrowed.
+# Full references: docs/template_sources.md
 id: school_uji
 name: School uji flour
 description: Porridge flour for school feeding; served as uji.
-serving_g: 50                  # dry flour per serving (ASSUMPTION - confirm with a caterer)
-max_cost_per_serving_kes: 10   # well under the KES 20 per-plate parent ceiling (ACRC Dec 2025)
+serving_g: 50                  # ASSUMPTION: dry flour per serving; confirm with a caterer
+max_cost_per_serving_kes: 10   # ASSUMPTION: well under the KES 20 per-plate parent ceiling (ACRC, Dec 2025, per project research report)
 
-nutrients_per_100g:            # min / max per 100 g dry blend
-  energy_kcal: {min: 380}      # Super Cereal Plus is 410; relaxed for a school uji
-  protein_g:   {min: 14}       # Super Cereal Plus is 16
-  fat_g:       {min: 6}
-  fibre_g:     {max: 4.0}
-  tannin_pct:  {max: 0.3}      # KS 2839-3:2023
+dry_matter_basis: [energy_kcal, protein_g, fat_g]   # these limits are per 100 g dry matter
+
+nutrients_per_100g:            # min / max per 100 g
+  energy_kcal: {min: 380}      # ASSUMPTION: relaxed from Super Cereal Plus (400 kcal/100 g DM) for an older-child uji
+  protein_g:   {min: 14}       # ASSUMPTION: relaxed from Super Cereal Plus (16 g/100 g DM)
+  fat_g:       {min: 6}        # ASSUMPTION: relaxed from Super Cereal Plus (9 g/100 g DM)
+  # No fibre cap: Codex CXG 8-1991's 5 g dietary fibre/100 g DM covers infants and young
+  # children only, and KS 2839-3's 5% limit is CRUDE fibre, which our data (total dietary
+  # fibre, KFCT/FDC) cannot be compared with. See docs/template_sources.md.
+  tannin_pct:  {max: 0.3}      # KS 2839-3:2023 Table 1 (blended flour), % m/m
 
 quality:
-  diaas_min: 0.75              # "good" protein quality (target; constraint is a TODO)
-  phytate_zn_molar_max: 15     # below 15 = acceptable zinc absorption (TODO)
-  reference_pattern: older_child
+  diaas_min: 0.75              # FAO 2013 (FNP 92): DIAAS >= 75 supports a "good source" protein claim
+  phytate_zn_molar_max: 15     # WHO/FAO 2004: phytate:zinc molar ratio > 15 = low zinc bioavailability
+  reference_pattern: older_child   # FAO 2013 scoring pattern, older child/adolescent/adult
 
 ingredient_limits:             # share of blend, 0-1
-  sugar: {max: 0.10}
-  vegetable_oil: {max: 0.08}
-  micronutrient_premix: {max: 0.005}
-  groundnut_flour_roasted: {max: 0.15}
+  sugar: {max: 0.10}           # ASSUMPTION: design limit on added sugar
+  vegetable_oil: {max: 0.08}   # ASSUMPTION: rancidity/shelf-life limit for a dry flour
+  micronutrient_premix: {max: 0.005}   # KS 2839-3:2023 Annex A: 0.5% of the Mseto premix = Zn 80 mg/kg (the max)
+  groundnut_flour_roasted: {max: 0.15} # ASSUMPTION: aflatoxin and allergen exposure cap
 
 # exclude_ingredients: []     # optional: ingredient ids the solver must not use. Usually set
 #                              # by a brief ("no soy" -> [soy_flour_toasted]); see mseto/brief.py
 
-max_ingredients: 6             # requires integer variables (TODO O4, stretch)
+max_ingredients: 6             # ASSUMPTION: practical limit for a small mill
 
 track3:                        # adoption rules (hard constraints; toggle in UI)
   carrier: uji
-  no_soaking: true
-  max_prep_minutes: 20
+  no_soaking: true             # Track 3 adoption rule: no household soaking
+  max_prep_minutes: 20         # Track 3 adoption rule: cooks like familiar uji

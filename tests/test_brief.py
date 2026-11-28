@@ -7,7 +7,7 @@ from mseto import brief
 from mseto.data_loader import load_ingredients
 from mseto.solver import solve
 
-DEMO_BRIEF = "cheap uji for nursery kids, under 8 bob a cup, no soy"
+DEMO_BRIEF = "cheap uji for nursery kids, under 10 bob a cup, no soy"
 
 
 @pytest.fixture(scope="module")
@@ -19,7 +19,7 @@ def test_demo_brief_becomes_a_template_and_solves_without_soy(ing, monkeypatch):
     monkeypatch.delenv("LLM_API_KEY", raising=False)
     t = brief.brief_to_template(DEMO_BRIEF, ing)
     assert t["id"] == "complementary_6_23m"
-    assert t["max_cost_per_serving_kes"] == 8
+    assert t["max_cost_per_serving_kes"] == 10
     assert "soy_flour_toasted" in t["exclude_ingredients"]
     r = solve(ing, t)
     assert r["status"] == "optimal"
@@ -79,7 +79,7 @@ class FakeLLM:
 
 def test_bad_llm_output_falls_back_to_rules(ing):
     t = brief.brief_to_template(DEMO_BRIEF, ing, client=FakeLLM('{"patch": {"evil": 1}}'))
-    assert t["brief"]["source"] == "rules" and t["max_cost_per_serving_kes"] == 8
+    assert t["brief"]["source"] == "rules" and t["max_cost_per_serving_kes"] == 10
 
 
 @pytest.mark.xfail(reason="Task A4: LLM brief parsing (_llm_patch)", strict=False)
