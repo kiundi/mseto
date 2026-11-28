@@ -1,5 +1,23 @@
 # Mseto: task board
 
+## Status (28 Nov 2026)
+
+**Done and tested (`pytest -q`: all green, no xfails):** O1-O7, D1-D6, A1-A4, A7, P1-P4,
+P5 (deck + demo script), P6 (drafts). The app runs on real, sourced data (`data/SOURCES.md`)
+with Nairobi, Kisumu and Uasin-Gishu prices.
+
+**Needs a person (cannot be done from the repo):**
+- **A5 Deploy:** connect the repo to Streamlit Community Cloud (share.streamlit.io → New app →
+  `app/streamlit_app.py`, branch `main`). Optional: add `ANTHROPIC_API_KEY` under Secrets to turn
+  on the LLM brief parser and explanation; without it the app uses the rules parser.
+- **A6 WhatsApp bot** (stretch): needs an Africa's Talking or Twilio account.
+- **P5 rehearsal:** one timed run of the demo script below.
+- **P6:** fill in contact names and send the drafts in `docs/outreach.md`.
+- **Data follow-ups:** supplier quotes for soy, milk powder, premix and processing (all flagged
+  ASSUMPTION / LOW CONFIDENCE in `data/prices.csv`); a lab amino acid profile of local maize meal;
+  a KS ISO 9648 tannin test of the finger millet used.
+- **First real taste panel** (`docs/taste_panel.md`).
+
 **How this is set up so you can work apart:** the code is split into four workstreams, and each owns its own files. They connect only through three **contracts**:
 
 | Contract | File | Lets you work without waiting for… |
@@ -96,9 +114,9 @@ Owns: `templates/`, `docs/`, the pitch deck
 | Step | Time | What happens on screen | What we say |
 |---|---|---|---|
 | 1. Problem | 0:30 | Title slide | Protein-rich flours cost too much and taste unfamiliar; small millers can't afford a food technologist |
-| 2. Brief | 0:30 | Type *"cheap uji for nursery kids, under 10 bob a cup, no soy"* in **Describe your product** | The AI reads a plain brief into a checked template: right product, KES 8 cap, soy excluded |
+| 2. Brief | 0:30 | Type *"cheap uji for nursery kids, under 10 bob a cup, no soy"* in **Describe your product** | The AI reads a plain brief into a checked template: infant product, KES 10 cap, soy excluded → KES 9.90 per serving with milk and groundnut |
 | 3. Blend + checks | 0:40 | **Blend designer** tab: metrics, blend chart, all-green constraint table | The optimizer *guarantees* nutrition and price. The AI never does the maths |
-| 4. Price shock | 0:30 | Price shock: beans +30% | The blend re-optimizes in a second and stays within budget |
+| 4. Price shock | 0:30 | Clear the brief, pick *School uji flour*, then **Price shock → Apply +30%** on soy flour | The blend re-optimizes in a second: pigeon pea replaces part of the soy, cost KES 4.55 → 4.93 per serving, every check still green |
 | 5. Taste loop | 1:00 | **Taste-test loop** tab: press **Simulate a panel round** 3 times | Each round, the model learns from 3 tastings and proposes better blends, only from optimizer-approved ones. Best score climbs faster than random picks. (Synthetic panel, clearly labelled) |
 | 6. Spec sheet | 0:30 | Back to tab 1, spec sheet (LLM explanation if a key is set) | A spec sheet the miller can take to KEBS or a lab |
 | 7. Close | 0:20 | Ask slide | Partners: a real taste panel, and pilot millers |

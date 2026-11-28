@@ -1,0 +1,11 @@
+<section id="data">
+<p class="eyebrow">Real data, every value cited</p>
+<h2>Built on Kenyan food tables and this month’s market prices</h2>
+<div class="cards">
+<div class="card fade-up"><h3>Composition</h3><p class="lead">Kenya Food Composition Tables 2018, USDA FoodData Central amino acids, FAO/INFOODS PhyFoodComp phytate</p></div>
+<div class="card fade-up d1"><h3>Prices</h3><p class="lead">KAMIS and WFP market prices, 90-day medians to November 2026, for Nairobi, Kisumu and Uasin-Gishu</p></div>
+<div class="card fade-up d2"><h3>Targets</h3><p class="lead">Super Cereal Plus, Codex CXG 8-1991, KS 2839-3:2023, WHO/FAO and FAO 2013 protein quality</p></div>
+</div>
+<p class="source">Sources and caveats: data/SOURCES.md. Soy, milk powder, premix and processing prices are flagged low-confidence; protein quality is estimated.</p>
+<aside>Be upfront about honesty: every number has a source in the repo, and the weaker ones are flagged rather than hidden. The pipeline is reproducible with one command: python scripts/build_ingredients.py --refresh. Finger millet amino acids are not in any table, so the imputation model fills them and flags the row.</aside>
+</section>

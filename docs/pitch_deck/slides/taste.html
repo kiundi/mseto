@@ -1,0 +1,12 @@
+<section id="taste">
+<p class="eyebrow">Live demo · step 3</p>
+<h2>The taste loop finds a better-liked blend than random picks</h2>
+<p class="lead">Best score after 8 rounds of 3 tastings, mean of 10 runs (9-point scale)</p>
+<div class="col" style="gap:32px;">
+<div class="barrow fade-up"><p class="barlabel">Mseto model</p><div class="bar bo" style="width:941px;"></div><p class="barval">7.70</p></div>
+<div class="barrow fade-up d1"><p class="barlabel">Random approved picks</p><div class="bar rand" style="width:869px;"></div><p class="barval">7.11</p></div>
+</div>
+<p class="lead">The model won 9 of 10 runs and tied 1. After 3 rounds: 7.18 vs 6.81.</p>
+<p class="source">Synthetic taste panel (mseto/bo.py), not people. Bars drawn on the full 0-9 scale.</p>
+<aside>In the app: open the "Taste-test loop" tab and press "Simulate a panel round" three times. The chart compares the model's best score with three random approved blends per round. Say clearly that these scores come from a simulated panel; the protocol for a real adult panel is in docs/taste_panel.md, and real scores can be uploaded as a CSV.</aside>
+</section>

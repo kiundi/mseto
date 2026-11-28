@@ -92,3 +92,13 @@ def test_bo_beats_random(ing):
         bo_best.append(b)
         rand_best.append(r)
     assert np.mean(bo_best) > np.mean(rand_best)
+
+
+def test_propose_next_reads_mock_panel_csv(ing):
+    """P4 format: one row per taster; propose_next averages per recipe and fits the GP."""
+    from mseto.data_loader import DATA_DIR
+    panel = pd.read_csv(DATA_DIR / "mock_panel.csv")
+    assert {"score", "round", "taster_id"} <= set(panel.columns)
+    assert panel["score"].between(1, 9).all()
+    props = bo.propose_next(panel, ing, load_template("school_uji"), n=3)
+    assert len(props) == 3 and all(p["uncertainty"] is not None for p in props)
