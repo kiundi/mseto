@@ -21,6 +21,24 @@ import pulp
 from . import nutrition
 from .schema import AMINO_ACIDS, NUTRIENTS, PHYTATE_MW, REFERENCE_PATTERNS, ZINC_MW
 
+# Adoption risk heuristic (task O6; spec in docs/adoption_penalties.md). Per unit share of the
+# blend, for legumes by process: (beany-flavour risk, flatulence risk). A HEURISTIC, not data.
+ADOPTION_RISK = {
+    "raw": (1.0, 1.0),
+    "precooked": (0.5, 0.6),
+    "roasted": (0.3, 0.7),
+    "toasted": (0.4, 0.6),
+}
+
+
+def adoption_risk(row):
+    """Flavour + flatulence risk per unit share for one ingredient (0 for non-legumes)."""
+    if row.get("group") != "legume":
+        return 0.0
+    flavour, flatulence = ADOPTION_RISK.get(row.get("process_variant"), (1.0, 1.0))
+    return flavour + flatulence
+
+
 PLACEHOLDER_NOTICE = ("Using PLACEHOLDER ingredient data. Numbers are illustrative only; "
                       "all quality scores are estimates.")
 REAL_NOTICE = "Ingredient data from {path}. Protein-quality scores are estimates."
@@ -52,6 +70,10 @@ def eligible_ingredients(ing, template, overrides=None):
 
 def solve(ing, template, track3_overrides=None, price_multipliers=None, extra_limits=None):
     """Return a result dict matching schema.RESULT_SCHEMA.
+
+    Optional template key adoption_weight (KES/kg per unit of adoption risk, default 0) adds a
+    soft penalty for beany flavour and flatulence to the objective (task O6). Costs reported in
+    the result are always real costs, never the penalised objective.
 
     price_multipliers: {"beans_dry": 1.3, ...} for the 'price shock' demo.
     extra_limits: {"protein_g": {"min": 16}} to override template nutrient limits (Pareto sweeps).
@@ -88,11 +110,13 @@ def solve_shares(ing, template, track3_overrides=None, extra_limits=None, object
     x = {i: pulp.LpVariable(f"x_{i}", lowBound=0, upBound=1) for i in ids}
 
     cost_per_kg = pulp.lpSum(x[i] * v[i]["price_kes_per_kg"] for i in ids)
+    weight = float(template.get("adoption_weight") or 0.0)
+    penalty = pulp.lpSum(x[i] * weight * adoption_risk(pool.loc[i]) for i in ids) if weight else 0
     if objective_prices is None:
-        prob += cost_per_kg
+        prob += cost_per_kg + penalty
     else:
         prob += pulp.lpSum(x[i] * float(objective_prices.get(i, v[i]["price_kes_per_kg"]))
-                           for i in ids)
+                           for i in ids) + penalty
     prob += pulp.lpSum(x.values()) == 1, "shares_sum_to_1"
 
     for i, lim in template.get("ingredient_limits", {}).items():

@@ -4,9 +4,9 @@ pyyaml>=6.0
 jsonschema>=4.0
 streamlit>=1.35
 pytest>=8.0
-openpyxl>=3.1       # reading the KFCT 2018 Excel file
-requests>=2.31      # USDA FoodData Central API
-scikit-learn>=1.4  # MVP: Gaussian process for the taste loop (O7), amino acid imputation (D6)
+openpyxl>=3.1       # docs/hand_calc_maize_bean.xlsx
+scikit-learn>=1.4  # Gaussian process for the taste loop (O7), amino acid imputation (D6)
+anthropic>=2.14    # Claude for the brief parser and spec-sheet explanation (A4); used only when ANTHROPIC_API_KEY is set
 # Optional: Ax (Meta's BO platform) as an alternative to the sklearn GP in task O7.
 # It pulls in torch, so it is NOT installed by default:
 # ax-platform

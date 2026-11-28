@@ -1,4 +1,4 @@
-"""Brief -> template tests (task A4). Remove the xfail mark when the LLM path lands."""
+"""Brief -> template tests (task A4). The LLM is always mocked: no network in tests."""
 import json
 
 import pytest
@@ -17,6 +17,7 @@ def ing():
 
 def test_demo_brief_becomes_a_template_and_solves_without_soy(ing, monkeypatch):
     monkeypatch.delenv("LLM_API_KEY", raising=False)
+    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
     t = brief.brief_to_template(DEMO_BRIEF, ing)
     assert t["id"] == "complementary_6_23m"
     assert t["max_cost_per_serving_kes"] == 10
@@ -82,7 +83,6 @@ def test_bad_llm_output_falls_back_to_rules(ing):
     assert t["brief"]["source"] == "rules" and t["max_cost_per_serving_kes"] == 10
 
 
-@pytest.mark.xfail(reason="Task A4: LLM brief parsing (_llm_patch)", strict=False)
 def test_llm_path_with_mocked_client(ing):
     reply = json.dumps({"base_template_id": "school_uji",
                         "patch": {"max_cost_per_serving_kes": 9,
@@ -92,3 +92,25 @@ def test_llm_path_with_mocked_client(ing):
     assert t["brief"]["source"] == "llm"
     assert t["id"] == "school_uji" and t["max_cost_per_serving_kes"] == 9
     assert t["exclude_ingredients"] == ["sugar"]
+
+
+def test_llm_reply_in_code_fences_and_invented_ingredient_falls_back(ing):
+    fenced = "```json\n" + json.dumps({"base_template_id": "school_uji",
+                                         "patch": {"max_cost_per_serving_kes": 9}}) + "\n```"
+    assert brief.brief_to_template("x", ing, client=FakeLLM(fenced))["max_cost_per_serving_kes"] == 9
+    bad = json.dumps({"base_template_id": "school_uji",
+                      "patch": {"exclude_ingredients": ["unicorn_flour"]}})
+    assert brief.brief_to_template("x", ing, client=FakeLLM(bad))["brief"]["source"] == "rules"
+
+
+def test_explanation_uses_client_and_falls_back(ing):
+    from mseto import specsheet
+    t = brief.brief_to_template(DEMO_BRIEF, ing)
+    r = solve(ing, t)
+    assert specsheet.explain_with_llm(r, client=FakeLLM("Because maize and milk are cheap.")) \
+        == "Because maize and milk are cheap."
+
+    class Broken:
+        def complete(self, system, user):
+            raise RuntimeError("network down")
+    assert specsheet.explain_with_llm(r, client=Broken()) is None

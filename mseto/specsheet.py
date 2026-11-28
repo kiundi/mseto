@@ -1,11 +1,10 @@
 """Spec sheet generation. Owner: app/LLM workstream.
 
 render_markdown() works without any API key, so the demo never depends on the network.
-explain_with_llm() is optional (task A4). The LLM may only rephrase the solver JSON;
+explain_with_llm() uses Claude when a key is set (task A4). The LLM may only rephrase the solver JSON;
 it must never calculate or change nutrient numbers.
 """
 import json
-import os
 
 
 def render_markdown(result: dict, template: dict) -> str:
@@ -44,10 +43,20 @@ SYSTEM_PROMPT = (
 )
 
 
-def explain_with_llm(result: dict, language: str = "English") -> str | None:
-    """TODO(A4): call your chosen LLM API with SYSTEM_PROMPT + json.dumps(result).
-    Return None when no API key is set so the UI falls back to render_markdown()."""
-    if not os.environ.get("LLM_API_KEY"):
+def explain_with_llm(result: dict, language: str = "English", client=None) -> str | None:
+    """Plain-language explanation of a solver result, or None (the UI then shows
+    render_markdown()). Returns None when no key is set, the result is not optimal, or the
+    call fails, so the demo never depends on the network."""
+    if result.get("status") != "optimal":
         return None
-    _ = json.dumps(result)
-    raise NotImplementedError("Task A4")
+    if client is None:
+        from .llm import make_client
+        client = make_client()
+    if client is None:
+        return None
+    user = (f"Write the explanation in {language}. Solver output JSON:\n"
+            + json.dumps(result, indent=1, default=str))
+    try:
+        return client.complete(SYSTEM_PROMPT, user)
+    except Exception:   # noqa: BLE001 - any LLM problem falls back to the Markdown sheet
+        return None

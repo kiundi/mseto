@@ -87,3 +87,30 @@ def test_max_ingredients_holds_for_templates(ing):
         t = load_template(tid)
         r = solve(ing, t)
         assert len(r["blend"]) <= t["max_ingredients"]
+
+
+def test_adoption_weight_lowers_raw_legume_share():
+    """O6: raising the adoption-penalty weight lowers the raw-legume share."""
+    from mseto.data_loader import DATA_DIR
+    sample = load_ingredients(DATA_DIR / "ingredients_sample.csv")
+    t = load_template("school_uji")
+    t["quality"] = {}
+    t["max_cost_per_serving_kes"] = None
+    off = {"no_soaking": False, "max_prep_minutes": 500}
+    cheap_beans = {"beans_dry": 0.3}
+
+    def raw_share(weight):
+        t["adoption_weight"] = weight
+        r = solve(sample, t, off, price_multipliers=cheap_beans)
+        return sum(b["share"] for b in r["blend"] if b["id"] == "beans_dry")
+
+    assert raw_share(0) > 0.05
+    assert raw_share(300) < raw_share(0)
+
+
+def test_adoption_weight_does_not_change_reported_cost_definition(ing):
+    t = load_template("school_uji")
+    t["adoption_weight"] = 50
+    r = solve(ing, t)
+    per_kg = sum(b["share"] * ing.loc[b["id"], "price_kes_per_kg"] for b in r["blend"])
+    assert abs(per_kg - r["cost"]["per_kg_kes"]) < 0.5

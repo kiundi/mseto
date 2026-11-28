@@ -5,14 +5,13 @@ into (base template id, patch), validate the patch against a strict allowlist, a
 the base template. The solver then does all the nutrition maths.
 
 Safety rules:
-  - The LLM (when LLM_API_KEY is set) may only return a JSON patch with ALLOWED_KEYS. It never
+  - The LLM (when ANTHROPIC_API_KEY or LLM_API_KEY is set) may only return a JSON patch with ALLOWED_KEYS. It never
     produces nutrient values for ingredients, and every number is bounds-checked.
   - Without a key, or if the LLM output fails validation, we use parse_brief_rules(), a
     deterministic regex parser, so the demo never depends on the network.
 """
 import copy
 import json
-import os
 import re
 
 from .data_loader import list_templates, load_ingredients, load_template
@@ -238,26 +237,36 @@ BRIEF_SYSTEM_PROMPT = (
 )
 
 
-def _llm_patch(text, client, ing):
-    """TODO(A4): get (base_template_id, patch) from the LLM.
+def _strip_fences(raw):
+    raw = raw.strip()
+    m = re.match(r"^```(?:json)?\s*(.*?)\s*```$", raw, re.S)
+    return m.group(1) if m else raw
 
-    `client` is any object with .complete(system: str, user: str) -> str, which keeps this
-    module vendor-neutral and easy to mock. Write a small adapter for your chosen API, built
-    from LLM_API_KEY, in make_llm_client() below. Steps:
-      1. system = BRIEF_SYSTEM_PROMPT with TEMPLATES, NUTRIENTS and INGREDIENTS (id + name) filled in.
-      2. raw = client.complete(system, text); data = json.loads(raw) (strip ``` fences first).
-      3. base = data["base_template_id"]; check that it is in list_templates().
-      4. patch = validate_patch(data["patch"], ing.index); return base, patch.
-    Any exception makes brief_to_template fall back to the rules parser.
+
+def _llm_patch(text, client, ing):
+    """Get (base_template_id, validated patch) from the LLM.
+
+    `client` is any object with .complete(system, user) -> str (see mseto/llm.py). The model
+    sees the allowed keys, templates, nutrients and ingredient ids, and must return ONLY JSON.
+    Anything unparseable or outside the allowlist raises, and brief_to_template falls back to
+    the rules parser.
     """
-    _ = (json, BRIEF_SYSTEM_PROMPT, client, text, ing)
-    raise NotImplementedError("Task A4: LLM brief parsing")
+    ingredients = "; ".join(f"{i} ({n})" for i, n in zip(ing.index, ing["name"]))
+    system = (BRIEF_SYSTEM_PROMPT
+              + f"\nTEMPLATES: {list_templates()}\nNUTRIENTS: {NUTRIENTS}\nINGREDIENTS: {ingredients}")
+    data = json.loads(_strip_fences(client.complete(system, text)))
+    if not isinstance(data, dict):
+        raise BriefError("LLM reply is not a JSON object")
+    base = data.get("base_template_id")
+    if base not in list_templates():
+        raise BriefError(f"unknown base_template_id {base!r}")
+    return base, validate_patch(data.get("patch") or {}, ing.index)
 
 
 def make_llm_client():
-    """TODO(A4): return an adapter with .complete(system, user) -> str for your chosen LLM API,
-    using os.environ["LLM_API_KEY"]. Return None when there is no key."""
-    return None
+    """A Claude adapter when ANTHROPIC_API_KEY or LLM_API_KEY is set, else None."""
+    from .llm import make_client
+    return make_client()
 
 
 def brief_to_template(text, ing=None, client=None):
@@ -271,7 +280,7 @@ def brief_to_template(text, ing=None, client=None):
     ing = load_ingredients() if ing is None else ing
     note = None
     source, base, patch = "rules", None, None
-    if client is None and os.environ.get("LLM_API_KEY"):
+    if client is None:
         client = make_llm_client()
     if client is not None:
         try:
